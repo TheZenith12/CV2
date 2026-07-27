@@ -43,6 +43,17 @@
       --green-dot: #27c93f;
     }
 
+    :root[data-theme="light"] {
+      --bg:        #f6f8fa;
+      --bg-soft:   #ffffff;
+      --bg-chrome: #eaeef2;
+      --border:    #d0d7de;
+      --text:      #1f2328;
+      --muted:     #57606a;
+      --accent:    #0a7d3f;
+      --accent-2:  #1a7f37;
+    }
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     html { scroll-behavior: smooth; }
@@ -55,6 +66,7 @@
       line-height: 1.7;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     a { color: var(--accent); text-decoration: none; }
@@ -87,6 +99,31 @@
       );
       opacity: 0.35;
     }
+    :root[data-theme="light"] body::after { opacity: 0.08; }
+
+    /* ===========================================================
+       BOOT SCREEN — эхний ачааллын дараалал
+       =========================================================== */
+    #boot {
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      background: #0d1117;
+      color: var(--accent);
+      font-size: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 640px;
+      margin: 0 auto;
+      transition: opacity 0.4s ease;
+    }
+    #boot .line { opacity: 0; margin-bottom: 6px; white-space: pre; }
+    #boot .line.show { opacity: 1; }
+    #boot .ok { color: var(--accent-2); }
+    #boot.hide { opacity: 0; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { #boot { display: none; } }
 
     /* ===========================================================
        NAV — дээд талд тогтсон terminal path мөр
@@ -103,13 +140,28 @@
       justify-content: space-between;
       padding: 10px 20px;
       font-size: 13px;
+      gap: 12px;
     }
+    :root[data-theme="light"] nav { background: rgba(246, 248, 250, 0.9); }
     nav .path { color: var(--muted); }
     nav .path .accent { color: var(--accent); }
-    nav .links { display: flex; gap: 16px; }
+    nav .links { display: flex; gap: 16px; align-items: center; }
     nav .links a { color: var(--muted); font-size: 13px; }
     nav .links a:hover { color: var(--accent); text-decoration: none; }
-    @media (max-width: 640px) { nav .links { display: none; } }
+    @media (max-width: 640px) { nav .links a.nav-section-link { display: none; } }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { color: var(--accent); border-color: var(--accent); }
 
     /* ===========================================================
        LAYOUT
@@ -188,6 +240,25 @@
     }
     .hero-bio .accent { color: var(--accent-2); }
 
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: rgba(0, 255, 136, 0.06);
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn:hover { background: rgba(0, 255, 136, 0.16); box-shadow: 0 0 14px rgba(0, 255, 136, 0.35); }
+    .btn.ghost { color: var(--muted); border-color: var(--border); background: transparent; }
+    .btn.ghost:hover { color: var(--text); border-color: var(--muted); }
+
     .scroll-hint {
       margin-top: 40px;
       color: var(--muted);
@@ -204,6 +275,16 @@
     .kv .v { color: var(--text); }
     .whoami-bio { margin-bottom: 26px; color: var(--text); }
     @media (max-width: 540px) { .kv { grid-template-columns: 110px 1fr; } }
+
+    .contrib-box { margin-top: 30px; }
+    .contrib-box .label { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+    .contrib-box img {
+      max-width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-soft);
+      padding: 10px;
+    }
 
     /* ===========================================================
        SKILLS — гэрэлтдэг badge pill-үүд
@@ -228,6 +309,13 @@
     }
 
     /* ===========================================================
+       CERTIFICATES
+       =========================================================== */
+    .cert { display: flex; align-items: baseline; gap: 12px; padding: 8px 0; flex-wrap: wrap; }
+    .cert .fname { color: var(--accent); }
+    .cert .date { color: var(--muted); font-size: 13px; }
+
+    /* ===========================================================
        PROJECTS — "файл" мөр карт
        =========================================================== */
     .project {
@@ -247,6 +335,9 @@
     .project .perm { color: var(--muted); font-size: 12px; }
     .project .fname { color: var(--accent); font-weight: 500; font-size: 16px; }
     .project .desc { color: var(--text); margin: 8px 0 12px; font-size: 14px; }
+    .project .metrics { list-style: none; margin: 0 0 12px; padding: 0; color: var(--muted); font-size: 13px; }
+    .project .metrics li { padding: 2px 0; }
+    .project .metrics li::before { content: "→ "; color: var(--accent-2); }
     .tags { display: flex; flex-wrap: wrap; gap: 8px; }
     .tag {
       color: var(--accent-2);
@@ -256,6 +347,12 @@
       border-radius: 4px;
       font-size: 12px;
     }
+    .project .links { display: flex; gap: 14px; margin-left: auto; }
+    .project .links a { font-size: 12px; white-space: nowrap; }
+    .project .live-link { color: var(--accent-2); }
+    .project .live-link:hover { text-shadow: 0 0 10px rgba(57,211,83,0.5); text-decoration: none; }
+    .project .repo-link { color: var(--muted); }
+    .project .repo-link:hover { color: var(--text); text-decoration: none; }
 
     /* Live / production deployments callout */
     .live-box {
@@ -285,15 +382,6 @@
     .live-links a { color: var(--accent-2); font-size: 14px; width: fit-content; }
     .live-links a:hover { text-shadow: 0 0 10px rgba(57, 211, 83, 0.5); text-decoration: none; }
 
-    /* "live ↗" линк project картан дотор */
-    .project .live-link {
-      color: var(--accent-2);
-      font-size: 12px;
-      margin-left: auto;
-      white-space: nowrap;
-    }
-    .project .live-link:hover { text-shadow: 0 0 10px rgba(57,211,83,0.5); text-decoration: none; }
-
     /* ===========================================================
        EXPERIENCE — git commit маягийн мөр
        =========================================================== */
@@ -302,29 +390,54 @@
     .commit .date { color: var(--muted); font-size: 13px; }
     .commit .msg { color: var(--text); }
     .commit .msg .at { color: var(--accent); }
+    .commit.job { border-left: 2px solid var(--accent); padding-left: 14px; }
+    .commit .sub { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
 
     /* ===========================================================
        CONTACT
        =========================================================== */
-    .contact-cmd { padding: 7px 0; color: var(--text); }
-    .contact-cmd .prompt { color: var(--accent-2); margin-right: 8px; }
+    .contact-cmd { padding: 7px 0; color: var(--text); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .contact-cmd .prompt { color: var(--accent-2); margin-right: 2px; }
     .contact-cmd a { color: var(--accent); }
-    .fake-input {
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .copy-btn.copied { color: var(--accent-2); border-color: var(--accent-2); }
+
+    .msg-form {
       margin-top: 26px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      max-width: 460px;
       border: 1px solid var(--border);
       background: var(--bg-soft);
       border-radius: 6px;
-      padding: 12px 16px;
-      cursor: pointer;
-      max-width: 420px;
+      padding: 14px 16px;
       transition: all 0.18s ease;
     }
-    .fake-input:hover { border-color: var(--accent); box-shadow: 0 0 14px rgba(0,255,136,0.18); }
-    .fake-input .prompt { color: var(--accent-2); }
-    .fake-input .ph { color: var(--muted); }
+    .msg-form:focus-within { border-color: var(--accent); box-shadow: 0 0 14px rgba(0,255,136,0.18); }
+    .msg-line { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .msg-line .prompt { color: var(--accent-2); padding-top: 6px; }
+    .msg-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+      padding: 5px 0;
+    }
+    .msg-input::placeholder { color: var(--muted); }
+    #send-msg-btn { margin-top: 4px; }
 
     footer {
       text-align: center;
@@ -344,19 +457,37 @@
       .reveal { opacity: 1; transform: none; transition: none; }
       .cursor, .scroll-hint { animation: none; }
     }
+
+    @media print {
+      nav, #boot, .hero-actions, .msg-form, .scroll-hint { display: none !important; }
+      body::before, body::after { display: none !important; }
+      section { padding: 18px 0; }
+      .hero { min-height: auto; padding-top: 0; }
+      a { text-decoration: none !important; }
+    }
   </style>
 </head>
 <body>
+
+  <!-- ===================== BOOT SCREEN ===================== -->
+  <div id="boot" aria-hidden="true">
+    <div class="line">$ ssh naranbayar@dev</div>
+    <div class="line">Connecting<span class="ok"> OK</span></div>
+    <div class="line">Loading profile<span class="ok"> OK</span></div>
+    <div class="line">Mounting projects/<span class="ok"> OK</span></div>
+    <div class="line">$ ./launch cv.sh</div>
+  </div>
 
   <!-- ===================== NAV ===================== -->
   <nav>
     <span class="path">~/zenith/<span class="accent" id="nav-section">home</span></span>
     <span class="links">
-      <a href="#whoami">whoami</a>
-      <a href="#skills">skills</a>
-      <a href="#projects">projects</a>
-      <a href="#experience">log</a>
-      <a href="#contact">contact</a>
+      <a class="nav-section-link" href="#whoami">whoami</a>
+      <a class="nav-section-link" href="#skills">skills</a>
+      <a class="nav-section-link" href="#projects">projects</a>
+      <a class="nav-section-link" href="#contact">contact</a>
+      <button class="nav-btn" id="lang-toggle" title="Switch language">EN</button>
+      <button class="nav-btn" id="theme-toggle" title="Toggle theme">☀</button>
     </span>
   </nav>
 
@@ -374,12 +505,14 @@
         <div class="terminal-body">
           <div class="hero-line"><span class="prompt">&gt;</span><span id="typed-name"></span></div>
           <div class="hero-line"><span class="prompt">&gt;</span><span id="typed-role"></span><span class="cursor" id="cursor"></span></div>
-          <p class="hero-bio">
-            <span class="accent">// </span>Full Stack Developer, ойролцоогоор 1 жилийн туршлагатай.
-            Node.js, JavaScript, React, Next.js дээр гар хүрч, backend талдаа хамгийн хүчтэй.
-            Цэвэрхэн, найдвартай систем бүтээх, бодит асуудлыг кодоор шийдэхэд дуртай.
-            Одоогоор <span class="accent">2–3 жил тогтвортой ажиллах</span> урт хугацааны ажлын байр идэвхтэй хайж байна.
+          <p class="hero-bio" data-mn="// Full Stack Developer, ойролцоогоор 1+ жилийн туршлагатай (үүнд хувийн компани-д full stack хөгжүүлэгчээр ажилласан туршлага орно). Node.js, JavaScript, React, Next.js, MongoDB дээр ажилж байсан туршлагатай, backend талдаа хамгийн сайн. Одоогоор 2–3 жил тогтвортой ажиллах урт хугацааны ажлын байр идэвхтэй хайж байна." data-en="// Full Stack Developer with 1+ year of experience, including a role as a Full Stack Developer at a private company. Experienced working with Node.js, JavaScript, React, Next.js, MongoDB — strongest on the backend. Actively looking for a stable 2–3 year role.">
+            <span class="accent">// </span>Full Stack Developer, ойролцоогоор 1+ жилийн туршлагатай (үүнд <span class="accent">хувийн компани</span>-д full stack хөгжүүлэгчээр ажилласан туршлага орно).
+            Node.js, JavaScript, React, Next.js, MongoDB дээр ажилж байсан туршлагатай, backend талдаа хамгийн сайн. Одоогоор <span class="accent">2–3 жил тогтвортой ажиллах</span> урт хугацааны ажлын байр идэвхтэй хайж байна.
           </p>
+          <div class="hero-actions">
+            <button class="btn" id="download-pdf">⭳ Download CV (PDF)</button>
+            <a class="btn ghost" href="https://github.com/TheZenith12" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
           <p class="scroll-hint">↓ scroll — доош гүйлгэж танилц</p>
         </div>
       </div>
@@ -388,18 +521,25 @@
     <!-- ===================== WHOAMI ===================== -->
     <section id="whoami">
       <h2 class="cmd"><span class="prompt">$</span> whoami</h2>
-      <p class="whoami-bio">
+      <p class="whoami-bio" data-mn="Би backend талдаа хүчтэй full stack хөгжүүлэгч. Бие даан суралцаж эхэлсэн бөгөөд одоо бодит төслүүд дээр Node.js, NestJS, Next.js, MongoDB ашиглан хөгжүүлдэг. хувийн компани-д full stack хөгжүүлэгчээр ажиллаж, апп болон веб төслүүд дээр frontend болон backend-ийн бүрэн хариуцаж ажилж байсан. Шинэ технологи, арга барил тасралтгүй судалж, өөрийгөө сайжруулахад анхаардаг." data-en="I'm a full stack developer, strongest on the backend. Self-taught, and now building quality web systems with Node.js, NestJS, Next.js, and MongoDB on real projects. I worked as a Full Stack Developer at a private company, owning both frontend and backend across several apps and web platforms. I care about well-structured backend systems and continuous self-improvement.">
         Би backend талдаа хүчтэй full stack хөгжүүлэгч. Бие даан суралцаж эхэлсэн бөгөөд
-        одоо бодит төслүүд дээр Node.js, NestJS, Next.js, MongoDB ашиглан end-to-end шийдэл бүтээдэг.
-        Сайн бүтэцтэй backend систем, тасралтгүй өөрийгөө сайжруулахад анхаардаг.
+        одоо бодит төслүүд дээр Node.js, NestJS, Next.js, MongoDB ашиглан хөгжүүлдэг.
+        <span class="accent">хувийн компани</span>-д full stack хөгжүүлэгчээр ажиллаж, апп болон веб төслүүд дээр frontend болон backend-ийн бүрэн хариуцаж ажилж байсан.
+        Шинэ технологи, арга барил тасралтгүй судалж, өөрийгөө сайжруулахад анхаардаг.
       </p>
       <div class="kv">
         <span class="k">name</span>      <span class="v">Ч. Наранбаяр</span>
         <span class="k">role</span>      <span class="v">Full Stack Developer</span>
         <span class="k">focus</span>     <span class="v">Backend · API · Full-stack web</span>
-        <span class="k">experience</span><span class="v">1+ жил</span>
-        <span class="k">location</span>  <span class="v">Mongolia 🇲🇳</span>
+        <span class="k">experience</span><span class="v">1+ жил (хувийн компани + бие даасан төслүүд)</span>
+        <span class="k">location</span>  <span class="v">Mongolia, Ulaanbaatar 🇲🇳</span>
+        <span class="k">languages</span> <span class="v">Монгол (эх хэл) · Англи (хэрэглээний) · Япон (хэрэглээний)</span>
         <span class="k">status</span>    <span class="v" style="color:var(--accent-2)">● шинэ боломжид нээлттэй</span>
+      </div>
+
+      <div class="contrib-box">
+        <div class="label"># github contributions</div>
+        <img src="https://ghchart.rshah.org/00ff88/TheZenith12" alt="TheZenith12 GitHub contribution graph" loading="lazy" />
       </div>
     </section>
 
@@ -413,6 +553,7 @@
           <span class="pill">React</span>
           <span class="pill">Next.js</span>
           <span class="pill">JavaScript</span>
+          <span class="pill">TailwindCSS</span>
         </div>
       </div>
 
@@ -431,6 +572,17 @@
           <span class="pill">MongoDB</span>
           <span class="pill">PostgreSQL</span>
           <span class="pill">Prisma</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <div class="label"># Tools & Other</div>
+        <div class="pills">
+          <span class="pill">Git</span>
+          <span class="pill">Docker</span>
+          <span class="pill">Redis</span>
+          <span class="pill">Socket.io</span>
+          <span class="pill">Anthropic AI SDK</span>
         </div>
       </div>
     </section>
@@ -453,8 +605,15 @@
         <div class="head">
           <span class="perm">drwxr-xr-x</span>
           <span class="fname">anime-platform/</span>
+          <span class="links">
+            <a class="repo-link" href="https://github.com/TheZenith12/Kurenai" target="_blank" rel="noopener">repo ↗</a>
+          </span>
         </div>
         <p class="desc">Enterprise anime community + game платформ — real-time chat, WebSocket мэдэгдэлтэй.</p>
+        <ul class="metrics">
+          <li>NestJS + Prisma backend, Next.js 14 frontend бүхий full-stack архитектур</li>
+          <li>Socket.io + Redis ашигласан real-time chat болон мэдэгдлийн систем</li>
+        </ul>
         <div class="tags">
           <span class="tag">NestJS</span><span class="tag">Prisma</span><span class="tag">Next.js 14</span>
           <span class="tag">Socket.io</span><span class="tag">Redis</span><span class="tag">TailwindCSS</span>
@@ -465,9 +624,16 @@
         <div class="head">
           <span class="perm">drwxr-xr-x</span>
           <span class="fname">finance-tracker/</span>
-          <a class="live-link" href="https://tracker-eosin-eta.vercel.app/" target="_blank" rel="noopener">live ↗</a>
+          <span class="links">
+            <a class="live-link" href="https://tracker-eosin-eta.vercel.app/" target="_blank" rel="noopener">live ↗</a>
+            <a class="repo-link" href="https://github.com/TheZenith12/Tracker" target="_blank" rel="noopener">repo ↗</a>
+          </span>
         </div>
         <p class="desc">AI-тэй хувийн орлого/зарлага хянах вэб апп — данс, гүйлгээ, төсөв, тайлан, AI зөвлөгөө.</p>
+        <ul class="metrics">
+          <li>Данс, гүйлгээ, төсөв удирдах REST API, JWT-д суурилсан authentication</li>
+          <li>Anthropic AI SDK ашигласан хувийн санхүүгийн зөвлөгөөний функц</li>
+        </ul>
         <div class="tags">
           <span class="tag">NestJS</span><span class="tag">MongoDB</span><span class="tag">React</span>
           <span class="tag">Anthropic AI SDK</span>
@@ -478,9 +644,16 @@
         <div class="head">
           <span class="perm">drwxr-xr-x</span>
           <span class="fname">mongolia-resorts/</span>
-          <a class="live-link" href="https://mongolia-resorts.vercel.app/" target="_blank" rel="noopener">live ↗</a>
+          <span class="links">
+            <a class="live-link" href="https://mongolia-resorts.vercel.app/" target="_blank" rel="noopener">live ↗</a>
+            <a class="repo-link" href="https://github.com/TheZenith12/Mongolia-Resorts" target="_blank" rel="noopener">repo ↗</a>
+          </span>
         </div>
         <p class="desc">Амралт, аялалын газрын каталог + захиалгын платформ — admin панель, төлбөртэй.</p>
+        <ul class="metrics">
+          <li>NextAuth-аар хамгаалагдсан admin панель, захиалга удирдах урсгал</li>
+          <li>Cloudinary дүрс хадгалалт, Stripe/QPay төлбөрийн интеграц</li>
+        </ul>
         <div class="tags">
           <span class="tag">Next.js 14</span><span class="tag">MongoDB</span><span class="tag">NextAuth</span>
           <span class="tag">Cloudinary</span><span class="tag">Stripe/QPay</span>
@@ -491,8 +664,15 @@
         <div class="head">
           <span class="perm">drwxr-xr-x</span>
           <span class="fname">smc-platform/</span>
+          <span class="links">
+            <a class="repo-link" href="https://github.com/TheZenith12/SMC" target="_blank" rel="noopener">repo ↗</a>
+          </span>
         </div>
         <p class="desc">Trading / chart дүн шинжилгээний платформ — интерактив график, тайлантай.</p>
+        <ul class="metrics">
+          <li>Lightweight-Charts ашигласан интерактив зах зээлийн график</li>
+          <li>PostgreSQL дээр суурилсан хичээл/тест/leaderboard систем</li>
+        </ul>
         <div class="tags">
           <span class="tag">Next.js</span><span class="tag">PostgreSQL</span><span class="tag">Express</span>
           <span class="tag">Lightweight-Charts</span><span class="tag">Recharts</span>
@@ -503,9 +683,16 @@
         <div class="head">
           <span class="perm">drwxr-xr-x</span>
           <span class="fname">zenith/</span>
-          <a class="live-link" href="https://zenith-plum-omega.vercel.app/" target="_blank" rel="noopener">live ↗</a>
+          <span class="links">
+            <a class="live-link" href="https://zenith-plum-omega.vercel.app/" target="_blank" rel="noopener">live ↗</a>
+            <a class="repo-link" href="https://github.com/TheZenith12/Zenith" target="_blank" rel="noopener">repo ↗</a>
+          </span>
         </div>
         <p class="desc">Төсөл/таск удирдлагын dashboard — нэвтрэлт, төлбөр, admin панель, аналитик графиктай.</p>
+        <ul class="metrics">
+          <li>Prisma + NextAuth дээр суурилсан multi-user dashboard</li>
+          <li>Recharts ашигласан аналитик, billing/admin панель</li>
+        </ul>
         <div class="tags">
           <span class="tag">Next.js</span><span class="tag">Prisma</span><span class="tag">NextAuth</span>
           <span class="tag">Recharts</span><span class="tag">TailwindCSS</span>
@@ -514,39 +701,25 @@
 
     </section>
 
-    <!-- ===================== EXPERIENCE (git log) ===================== -->
-    <section id="experience">
-      <h2 class="cmd"><span class="prompt">$</span> git log --oneline</h2>
-
-      <div class="commit">
-        <span class="hash">a3f9c1d</span>
-        <span class="date">2025 — одоо</span>
-        <span class="msg">feat: <span class="at">1+ жилийн туршлага</span> — backend & full-stack гүнзгийрүүлэлт</span>
-      </div>
-      <div class="commit">
-        <span class="hash">7b2e480</span>
-        <span class="date">2024–2025</span>
-        <span class="msg">build: <span class="at">Full Stack Developer</span> — бодит төслүүд (Next.js, NestJS, MongoDB)</span>
-      </div>
-      <div class="commit">
-        <span class="hash">1c0aa92</span>
-        <span class="date">2024</span>
-        <span class="msg">init: <span class="at">Self-Taught Developer</span> — бие даан суралцаж эхэлсэн (JS, React, Node.js)</span>
-      </div>
-    </section>
-
     <!-- ===================== CONTACT ===================== -->
     <section id="contact">
       <h2 class="cmd"><span class="prompt">$</span> contact --help</h2>
 
       <div class="contact-cmd"><span class="prompt">&gt;</span> github&nbsp;&nbsp;<span class="dim">→</span> <a href="https://github.com/TheZenith12" target="_blank" rel="noopener">github.com/TheZenith12</a></div>
-      <div class="contact-cmd"><span class="prompt">&gt;</span> email&nbsp;&nbsp;&nbsp;<span class="dim">→</span> <a href="mailto:zenitht35@gmail.com">zenitht35@gmail.com</a></div>
-      <div class="contact-cmd"><span class="prompt">&gt;</span> phone&nbsp;&nbsp;&nbsp;<span class="dim">→</span> <a href="tel:+97686551346">8655-1346</a></div>
+      <div class="contact-cmd"><span class="prompt">&gt;</span> email&nbsp;&nbsp;&nbsp;<span class="dim">→</span> <a href="mailto:zenitht35@gmail.com">zenitht35@gmail.com</a> <button class="copy-btn" data-copy="zenitht35@gmail.com">copy</button></div>
+      <div class="contact-cmd"><span class="prompt">&gt;</span> phone&nbsp;&nbsp;&nbsp;<span class="dim">→</span> <a href="tel:+97686551346">8655-1346</a> <button class="copy-btn" data-copy="86551346">copy</button></div>
 
-      <div class="fake-input" id="send-msg" title="Имэйл бичих">
-        <span class="prompt">&gt;</span>
-        <span class="ph">send message</span><span class="cursor"></span>
-      </div>
+      <form class="msg-form" id="send-msg-form">
+        <div class="msg-line">
+          <span class="prompt">&gt;</span>
+          <input type="text" id="msg-from" class="msg-input" placeholder="таны имэйл (заавал биш)" />
+        </div>
+        <div class="msg-line msg-line-textarea">
+          <span class="prompt">&gt;</span>
+          <textarea id="msg-body" class="msg-input" rows="4" placeholder="мессежээ бичнэ үү…" required></textarea>
+        </div>
+        <button type="submit" class="btn" id="send-msg-btn">send message ↗</button>
+      </form>
     </section>
 
     <footer>
@@ -558,6 +731,30 @@
   </main>
 
   <script>
+    /* ============================================================
+       0) BOOT SEQUENCE
+       ============================================================ */
+    (function () {
+      var boot = document.getElementById('boot');
+      var lines = boot.querySelectorAll('.line');
+      var i = 0;
+      function showNext() {
+        if (i < lines.length) {
+          lines[i].classList.add('show');
+          i++;
+          setTimeout(showNext, 160);
+        } else {
+          setTimeout(function () { boot.classList.add('hide'); }, 350);
+          setTimeout(function () { boot.style.display = 'none'; }, 800);
+        }
+      }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        boot.style.display = 'none';
+      } else {
+        showNext();
+      }
+    })();
+
     /* ============================================================
        1) HERO TYPING ANIMATION — нэр, дараа нь job title бичигдэнэ
        ============================================================ */
@@ -627,11 +824,83 @@
     })();
 
     /* ============================================================
-       4) FAKE INPUT — дарахад mailto нээнэ
+       4) SEND MESSAGE FORM — бичсэн текстээ mailto-руу дамжуулна
        ============================================================ */
-    document.getElementById('send-msg').addEventListener('click', function () {
-      window.location.href = 'mailto:zenitht35@gmail.com';
+    document.getElementById('send-msg-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var from = document.getElementById('msg-from').value.trim();
+      var body = document.getElementById('msg-body').value.trim();
+      if (!body) return;
+      var subject = 'CV-ээс ирсэн зурвас';
+      var fullBody = (from ? 'Илгээгч: ' + from + '\n\n' : '') + body;
+      window.location.href = 'mailto:zenitht35@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(fullBody);
     });
+
+    /* ============================================================
+       5) DOWNLOAD PDF — browser print-ээр PDF болгоно
+       ============================================================ */
+    document.getElementById('download-pdf').addEventListener('click', function () {
+      window.print();
+    });
+
+    /* ============================================================
+       6) COPY TO CLIPBOARD — email / phone
+       ============================================================ */
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var val = btn.getAttribute('data-copy');
+        navigator.clipboard.writeText(val).then(function () {
+          var old = btn.textContent;
+          btn.textContent = 'copied ✓';
+          btn.classList.add('copied');
+          setTimeout(function () {
+            btn.textContent = old;
+            btn.classList.remove('copied');
+          }, 1500);
+        });
+      });
+    });
+
+    /* ============================================================
+       7) THEME TOGGLE — dark / light
+       ============================================================ */
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      var saved = localStorage.getItem('cv-theme');
+      if (saved) { root.setAttribute('data-theme', saved); btn.textContent = saved === 'light' ? '☾' : '☀'; }
+      btn.addEventListener('click', function () {
+        var current = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        var next = current === 'light' ? 'dark' : 'light';
+        if (next === 'dark') { root.removeAttribute('data-theme'); } else { root.setAttribute('data-theme', 'light'); }
+        localStorage.setItem('cv-theme', next);
+        btn.textContent = next === 'light' ? '☾' : '☀';
+      });
+    })();
+
+    /* ============================================================
+       8) LANGUAGE TOGGLE — MN / EN
+       ============================================================ */
+    (function () {
+      var btn = document.getElementById('lang-toggle');
+      var nodes = document.querySelectorAll('[data-mn][data-en]');
+      var lang = localStorage.getItem('cv-lang') || 'mn';
+
+      function apply(l) {
+        nodes.forEach(function (n) {
+          n.textContent = l === 'en' ? n.getAttribute('data-en') : n.getAttribute('data-mn');
+        });
+        btn.textContent = l === 'en' ? 'MN' : 'EN';
+        document.documentElement.lang = l;
+      }
+      apply(lang);
+      btn.addEventListener('click', function () {
+        lang = lang === 'en' ? 'mn' : 'en';
+        localStorage.setItem('cv-lang', lang);
+        apply(lang);
+      });
+    })();
+
   </script>
 </body>
 </html>
