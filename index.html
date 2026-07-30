@@ -280,6 +280,23 @@
     .whoami-bio { margin-bottom: 26px; color: var(--text); }
     @media (max-width: 540px) { .kv { grid-template-columns: 110px 1fr; } }
 
+    .whoami-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 16px rgba(0, 255, 136, 0.3);
+      flex-shrink: 0;
+    }
+    .whoami-head .id .name { color: var(--text); font-weight: 600; font-size: 17px; }
+    .whoami-head .id .handle { color: var(--muted); font-size: 13px; }
+
     .contrib-box { margin-top: 30px; }
     .contrib-box .label { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
     .contrib-box img {
@@ -289,6 +306,21 @@
       background: var(--bg-soft);
       padding: 10px;
     }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .stats-grid img {
+      max-width: 100%;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-soft);
+    }
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: 1fr; } }
 
     /* ===========================================================
        SKILLS — гэрэлтдэг badge pill-үүд
@@ -525,6 +557,13 @@
     <!-- ===================== WHOAMI ===================== -->
     <section id="whoami">
       <h2 class="cmd"><span class="prompt">$</span> whoami</h2>
+      <div class="whoami-head">
+        <img class="avatar" src="https://avatars.githubusercontent.com/u/228834794?v=4" alt="Ч. Наранбаяр — GitHub avatar" loading="lazy" />
+        <div class="id">
+          <div class="name">Ч. Наранбаяр</div>
+          <div class="handle">@TheZenith12</div>
+        </div>
+      </div>
       <p class="whoami-bio" data-mn="Би backend талдаа хүчтэй full stack хөгжүүлэгч. Бие даан суралцаж эхэлсэн бөгөөд одоо бодит төслүүд дээр Node.js, NestJS, Next.js, MongoDB ашиглан хөгжүүлдэг. хувийн компани-д full stack хөгжүүлэгчээр ажиллаж, апп болон веб төслүүд дээр frontend болон backend-ийн бүрэн хариуцаж ажилж байсан. Шинэ технологи, арга барил тасралтгүй судалж, өөрийгөө сайжруулахад анхаардаг." data-en="I'm a full stack developer, strongest on the backend. Self-taught, and now building quality web systems with Node.js, NestJS, Next.js, and MongoDB on real projects. I worked as a Full Stack Developer at a private company, owning both frontend and backend across several apps and web platforms. I care about well-structured backend systems and continuous self-improvement.">
         Би backend талдаа хүчтэй full stack хөгжүүлэгч. Бие даан суралцаж эхэлсэн бөгөөд
         одоо бодит төслүүд дээр Node.js, NestJS, Next.js, MongoDB ашиглан хөгжүүлдэг.
@@ -544,6 +583,15 @@
       <div class="contrib-box">
         <div class="label"># github contributions</div>
         <img src="https://ghchart.rshah.org/00ff88/TheZenith12" alt="TheZenith12 GitHub contribution graph" loading="lazy" />
+      </div>
+
+      <div class="stats-grid">
+        <img
+          src="https://github-readme-stats.vercel.app/api?username=TheZenith12&show_icons=true&hide_border=true&bg_color=11161d&title_color=00ff88&text_color=c9d1d9&icon_color=39d353&hide_rank=true"
+          alt="TheZenith12 GitHub stats" loading="lazy" />
+        <img
+          src="https://streak-stats.demolab.com?user=TheZenith12&theme=dark&hide_border=true&background=11161D&stroke=21262D&ring=00FF88&fire=00FF88&currStreakLabel=00FF88&sideLabels=768390&currStreakNum=C9D1D9&sideNums=C9D1D9&dates=768390"
+          alt="TheZenith12 GitHub streak" loading="lazy" />
       </div>
     </section>
 
@@ -829,10 +877,22 @@
     /* ============================================================
        6) COPY TO CLIPBOARD — email / phone
        ============================================================ */
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
     document.querySelectorAll('.copy-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var val = btn.getAttribute('data-copy');
-        navigator.clipboard.writeText(val).then(function () {
+        var showCopied = function () {
           var old = btn.textContent;
           btn.textContent = 'copied ✓';
           btn.classList.add('copied');
@@ -840,7 +900,16 @@
             btn.textContent = old;
             btn.classList.remove('copied');
           }, 1500);
-        });
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(val).then(showCopied, function () {
+            fallbackCopy(val);
+            showCopied();
+          });
+        } else {
+          fallbackCopy(val);
+          showCopied();
+        }
       });
     });
 
